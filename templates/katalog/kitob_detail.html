@@ -1,0 +1,102 @@
+{% extends 'katalog/base.html' %}
+{% block title %}{{ kitob.nomi }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        {% if kitob.rasm %}
+            <img src="{{ kitob.rasm.url }}" class="img-fluid rounded shadow" alt="{{ kitob.nomi }}">
+        {% else %}
+            <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                <i class="fas fa-book fa-5x text-white"></i>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <h1>{{ kitob.nomi }}</h1>
+        <p class="text-muted">
+            <i class="fas fa-user"></i> <strong>Muallif:</strong> {{ kitob.muallif.toliq_ism }}<br>
+            <i class="fas fa-tag"></i> <strong>Janr:</strong> {{ kitob.janr.nomi|default:"Aniqlanmagan" }}<br>
+            <i class="fas fa-calendar"></i> <strong>Nashr yili:</strong> {{ kitob.nashr_yili }}
+        </p>
+
+        <!-- Reyting -->
+        <div class="mb-3">
+            <div class="rating fs-4">
+                {% with kitob.reyting|floatformat:"0" as reyting %}
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= reyting|add:0 %}
+                            <i class="fas fa-star text-warning"></i>
+                        {% else %}
+                            <i class="far fa-star text-warning"></i>
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+                <span class="fs-5 ms-2">{{ kitob.reyting|floatformat:1 }} / 5 ({{ kitob.reyting_soni }} ta baho)</span>
+            </div>
+        </div>
+
+        <div class="progress mb-4" style="height: 10px;">
+            <div class="progress-bar bg-warning" style="width: {{ reyting_foiz }}%"></div>
+        </div>
+
+        <h4>📖 Tavsif</h4>
+        <p>{{ kitob.tavsif|default:"Tavsif mavjud emas."|linebreaks }}</p>
+
+        <div class="mt-4">
+            <a href="{% url 'katalog:kitob_update' kitob.id %}" class="btn btn-warning">✏️ Tahrirlash</a>
+            <a href="{% url 'katalog:kitob_delete' kitob.id %}" class="btn btn-danger">🗑️ O'chirish</a>
+        </div>
+    </div>
+</div>
+
+<!-- Baho qo'shish form -->
+<div class="card mt-5">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">⭐ Kitobga baho bering</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'katalog:baho_qoshish' kitob.id %}">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">Baho (1-5)</label>
+                    <input type="number" name="baho" class="form-control" min="1" max="5" required>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label">Izoh</label>
+                    <textarea name="izoh" class="form-control" rows="2" placeholder="Kitob haqida fikringiz..."></textarea>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">Yuborish</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Baholar ro'yxati -->
+{% if baholar %}
+    <div class="mt-4">
+        <h4>💬 Izohlar ({{ baholar|length }})</h4>
+        {% for baho in baholar %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <div class="rating">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= baho.baho %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% else %}
+                                <i class="far fa-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p class="mt-2">{{ baho.izoh|default:"Izoh qoldirilmagan." }}</p>
+                    <small class="text-muted">{{ baho.yaratilgan_sana|date:"d.m.Y H:i" }}</small>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

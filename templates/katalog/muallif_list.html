@@ -1,0 +1,38 @@
+{% extends 'katalog/base.html' %}
+{% block title %}Mualliflar{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">👨‍🎨 Mualliflar</h1>
+
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Muallif qidirish..." value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-primary">Qidirish</button>
+    </div>
+</form>
+
+<div class="row">
+    {% for muallif in mualliflar %}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ muallif.toliq_ism }}</h5>
+                    <p class="card-text">
+                        {% if muallif.tugilgan_yil %}
+                            <i class="fas fa-birthday-cake"></i> {{ muallif.tugilgan_yil }}<br>
+                        {% endif %}
+                        <i class="fas fa-book"></i> {{ muallif.kitoblar.count }} ta kitob
+                    </p>
+                    <a href="{% url 'katalog:kitob_list' %}?muallif={{ muallif.id }}" class="btn btn-sm btn-outline-primary">
+                        Kitoblarini ko'rish
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">Hech qanday muallif topilmadi.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
